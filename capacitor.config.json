@@ -1,0 +1,6 @@
+{
+  "appId": "com.devilfruitmedia.docreader",
+  "appName": "Doc Reader",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
