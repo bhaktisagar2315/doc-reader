@@ -585,6 +585,18 @@ $('#qnext').onclick=()=>go(mi+1);$('#qprev').onclick=()=>go(mi-1);
 
 window.addEventListener('resize',()=>{if(ui.kind==='pdf'){clearTimeout(ui.rz);ui.rz=setTimeout(layoutPDF,300)}});
 window.__docreader={open,addFiles};
+/* Receives files handed over by Android ("Open with" / Share) in chunks */
+(function(){
+  const parts=[];
+  const MT={'application/pdf':'pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','application/vnd.openxmlformats-officedocument.presentationml.presentation':'pptx','application/vnd.oasis.opendocument.text':'odt','application/vnd.oasis.opendocument.spreadsheet':'ods','application/vnd.oasis.opendocument.presentation':'odp','application/epub+zip':'epub','application/rtf':'rtf','text/rtf':'rtf','application/json':'json','text/plain':'txt','text/csv':'csv','text/markdown':'md','text/html':'html','application/vnd.ms-excel':'xls','application/msword':'doc','application/vnd.ms-powerpoint':'ppt'};
+  window.__docreader.chunk=function(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);parts.push(u)};
+  window.__docreader.finish=function(name,mime){
+    name=name||'document';
+    if(!/\.[A-Za-z0-9]{1,5}$/.test(name)&&MT[mime])name+='.'+MT[mime];
+    const f=new File(parts.splice(0),name,{type:mime||''});
+    addFiles([f]);
+  };
+})();
 
 })();
 </script>
